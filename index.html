@@ -416,7 +416,7 @@ function showDetail(id){
     ${cfg.howto||cfg.contact?`<div class="howto">${esc([cfg.howto,cfg.contact].filter(Boolean).join("\n"))}</div>`:""}
     <div class="row"><button class="btn main" type="button" id="copyName">商品名をコピー</button>
     ${admin?`<button class="btn" type="button" id="editThis">編集する</button>`:""}</div>`;
-  $("#copyName").onclick=async()=>{try{await navigator.clipboard.writeText(`【${WN[it.work]||""}】${it.name}${it.chara?"（"+charas(it).join("、")+"）":""}`);toast("コピーしました。DMに貼り付けてください")}catch{toast("コピーできませんでした")}};
+  $("#copyName").onclick=async()=>{try{await navigator.clipboard.writeText(`【${WN[it.work]||""}】${it.name}${it.chara?"（"+charas(it).join("、")+"）":""}`);toast("コピーしました")}catch{toast("コピーできませんでした")}};
   if(admin)$("#editThis").onclick=()=>{close($("#detail"));openEditor(it)};
   open($("#detail"));
 }
