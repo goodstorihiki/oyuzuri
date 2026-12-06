@@ -96,7 +96,7 @@ dl{display:grid;grid-template-columns:7em 1fr;gap:6px 12px;margin:14px 0}
 dt{color:var(--sub);font-size:14px}dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 .howto{background:var(--pale);border-radius:14px;padding:12px 14px;font-size:14px;white-space:pre-wrap}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-.btn{border:0;border-radius:999px;padding:10px 18px;min-height:44px;font-weight:600;background:var(--pale)}
+.btn{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:999px;padding:10px 18px;min-height:44px;font-weight:600;background:var(--pale)}
 .btn.main{background:var(--pink);color:#fff}.btn.danger{background:transparent;color:#c0392b;border:1.5px solid #e6b1aa}
 form label{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
 form input:not([type=checkbox]),form select,form textarea{width:100%;font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);min-height:44px}
@@ -128,7 +128,7 @@ form textarea{min-height:80px;resize:vertical}
 .catpick button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;min-height:40px;font-size:14px}
 .catpick button[aria-checked=true]{background:var(--rose);border-color:var(--rose);font-weight:700}
 #fCat{margin-top:8px}
-.bar select{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;min-height:40px;font-size:14px;color:var(--ink)}
+.bar select{-webkit-appearance:none;appearance:none;border:1.5px solid var(--line);background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%235a3d36' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 14px center;border-radius:999px;padding:6px 36px 6px 14px;min-height:40px;font-size:14px;color:var(--ink)}
 .bar .rt{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .price{font-weight:700;color:var(--pink)}
 .results{display:flex;flex-direction:column;gap:6px;margin-top:8px}
@@ -149,7 +149,7 @@ body.selecting .item{outline:2px dashed var(--line);outline-offset:-2px}
 body.selecting .item .pk{display:flex}
 .item.picked .pk{background:var(--pink);border-color:var(--pink)}
 .item{position:relative}
-.qt{display:none;margin-top:4px;align-self:flex-start;border:1.5px solid var(--line);background:#fff;border-radius:999px;font-size:12px;padding:4px 12px;min-height:32px;color:var(--ink)}
+.qt{display:none;margin-top:4px;align-self:flex-start;align-items:center;justify-content:center;text-align:center;line-height:1;border:1.5px solid var(--line);background:#fff;border-radius:999px;font-size:12px;padding:4px 12px;min-height:32px;color:var(--ink)}
 .is-admin .qt{display:inline-flex}
 body.selecting .qt{display:none}
 .tsel{display:flex;flex-direction:column;gap:6px}
@@ -191,6 +191,7 @@ body.selecting .qt{display:none}
   </div>
 
   <div class="tabs" id="tabs" role="group" aria-label="作品"></div>
+  <div class="chips" id="schools" role="group" aria-label="学校" hidden></div>
 
   <div class="bar">
     <span id="count">読み込み中…</span>
@@ -242,11 +243,16 @@ body.selecting .qt{display:none}
       <div class="catpick" id="catPick" role="radiogroup" aria-labelledby="catLbl"></div>
       <input id="fCat" placeholder="カテゴリー名を入力" hidden aria-label="その他のカテゴリー名">
       <label for="fChara">持っているキャラ</label>
-      <input id="fChara" placeholder="例：跡部景吾、忍足侑士">
-      <p class="hint">お譲りできるキャラの名前です。複数いるときは「、」で区切ってください。推しの名前検索はここから探します。</p>
+      <textarea id="fChara" rows="2" style="min-height:64px" placeholder="例：跡部景吾、忍足侑士"></textarea>
+      <p class="hint">お譲りできるキャラの名前です。複数いるときは「、」か改行で区切ってください。推しの名前検索はここから探します。</p>
       <div id="lineupBox" hidden>
         <p class="hint" style="margin-top:8px">ラインナップからタップで選べます</p>
         <div class="chips" id="lineup" style="margin:6px 0 0"></div>
+      </div>
+      <div id="schoolBox">
+        <label id="schLbl">学校（テニスの王子様）</label>
+        <div class="catpick" id="schPick" role="group" aria-labelledby="schLbl"></div>
+        <p class="hint">キャラ名から自動で選びます。違っていたらタップで直してください。いくつでも選べます。</p>
       </div>
       <div class="two">
         <div><label for="fRelease">発売日</label><input id="fRelease" placeholder="例：2024年3月"></div>
@@ -303,7 +309,7 @@ body.selecting .qt{display:none}
     </details>
     <div class="row">
       <button class="btn main" type="button" id="tCopy">コピー</button>
-      <button class="btn" type="button" id="tPost">Xで投稿する</button>
+      <a class="btn" id="tPost" href="https://twitter.com/intent/tweet" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">Xで投稿する</a>
       <button class="btn" type="button" data-close>閉じる</button>
     </div>
   </div>
@@ -339,8 +345,23 @@ body.selecting .qt{display:none}
 {
 const WORKS=[["tenipuri","テニスの王子様"],["gs","ときメモGS"],["other","その他"]];
 const WN=Object.fromEntries(WORKS);
-const CATS=["缶バッジ","アクリルスタンド","アクリルキーホルダー","トレーディングカード","ブロマイド・写真","色紙・イラストカード","ぬいぐるみ・マスコット","ラバーストラップ","ウェア・タオル","文房具・雑貨","CD・DVD","本・雑誌"];
+const CATS=["缶バッジ","アクリルスタンド","アクリルキーホルダー","トレーディングカード","ブロマイド・写真","色紙・イラストカード","ぬいぐるみ・マスコット","ラバーストラップ","ステッカー","ウェア・タオル","文房具・雑貨","CD・DVD","本・雑誌"];
 let catSel="",catF="",lineup=[];
+const SCHOOLS=["青春学園中等部","不動峰中学校","聖ルドルフ学院中学校","山吹中学校","氷帝学園中等部","六角中学校","立海大附属中学校","四天宝寺中学校","比嘉中学校","高校生"];
+const SCH_NAMES={
+"青春学園中等部":["手塚国光","手塚","大石秀一郎","大石","不二周助","周助","菊丸英二","菊丸","乾貞治","乾","河村隆","河村","桃城武","桃城","海堂薫","海堂","越前リョーマ","越前","リョーマ"],
+"不動峰中学校":["橘桔平","橘","神尾アキラ","神尾","伊武深司","伊武","石田鉄","桜井雅也","内村京介","内村","森辰徳"],
+"聖ルドルフ学院中学校":["観月はじめ","観月","赤澤吉朗","赤澤","不二裕太","裕太","木更津淳","柳沢慎也","柳沢","野村拓也","金田一郎"],
+"山吹中学校":["千石清純","千石","亜久津仁","亜久津","南健太郎","東方雅美","東方","室町十次","室町","新渡米稲吉","新渡米","喜多一馬","壇太一"],
+"氷帝学園中等部":["跡部景吾","跡部","忍足侑士","侑士","向日岳人","向日","宍戸亮","宍戸","鳳長太郎","鳳","樺地崇弘","樺地","日吉若","日吉","芥川慈郎","芥川","滝萩之介"],
+"六角中学校":["葵剣太郎","葵","佐伯虎次郎","佐伯","黒羽春風","黒羽","天根ヒカル","天根","樹希彦","木更津亮","首藤聡","首藤"],
+"立海大附属中学校":["幸村精市","幸村","真田弦一郎","真田","柳蓮二","蓮二","仁王雅治","仁王","柳生比呂士","柳生","丸井ブン太","丸井","ジャッカル桑原","ジャッカル","切原赤也","切原"],
+"四天宝寺中学校":["白石蔵ノ介","白石","忍足謙也","謙也","千歳千里","千歳","財前光","財前","金色小春","小春","一氏ユウジ","一氏","石田銀","小石川健二郎","小石川","遠山金太郎","遠山","金太郎"],
+"比嘉中学校":["木手永四郎","木手","甲斐裕次郎","甲斐","平古場凛","平古場","知念寛","知念","田仁志慧","田仁志","不知火知弥","新垣浩一"],
+"高校生":["平等院鳳凰","平等院","種ヶ島修二","種ヶ島","徳川カズヤ","徳川","鬼十次郎","大曲竜次","大曲","越知月光","越知","毛利寿三郎","毛利","入江奏多","入江","デューク渡邊","君島育斗","君島","遠野篤京","遠野"]};
+function detectSchools(text){const t=String(text||"");return SCHOOLS.filter(sc=>(SCH_NAMES[sc]||[]).some(n=>t.includes(n)))}
+function schoolsOf(it){if(it.work!=="tenipuri")return [];return Array.isArray(it.schools)&&it.schools.length?it.schools:detectSchools(it.chara)}
+let school="",schSel=[],schTouched=false;
 const ST={avail:"お譲り可",pending:"お取引中",done:"お譲り済み"};
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -353,7 +374,7 @@ async function api(action,data={}){
   const r=await fetch(API,{method:"POST",body:JSON.stringify({action,key,...data})});
   const j=await r.json();if(!j.ok)throw new Error(j.error||"error");return j;
 }
-const charas=it=>String(it.chara||"").split(/[、,，\/／]/).map(s=>s.trim()).filter(Boolean);
+const charas=it=>String(it.chara||"").split(/[、,，\/／\n]/).map(s=>s.trim()).filter(Boolean);
 
 function cover(id,c){
   const u=blob(id);if(!u)return "";
@@ -378,6 +399,7 @@ function filtered(){
     if(work!=="all"&&it.work!==work)return false;
     if(chara&&!charas(it).includes(chara))return false;
     if(catF&&(it.cat||"")!==catF)return false;
+    if(work==="tenipuri"&&school&&!schoolsOf(it).includes(school))return false;
     const hay=norm([it.name,it.chara,it.cat,it.note,WN[it.work],(it.lineup||[]).join(" "),it.want].join(" "));
     return toks.every(t=>hay.includes(t));
   }).sort((a,b)=>(a.status==="done")-(b.status==="done")||(b.createdAt||0)-(a.createdAt||0));
@@ -452,7 +474,8 @@ function showDetail(id){
     ${ims.length>1?`<p class="hint">横にスワイプで${ims.length}枚の画像を見られます</p>`:""}
     <dl>
       <dt>作品</dt><dd>${esc(WN[it.work]||"")}</dd>
-      ${it.chara?`<dt>お譲りキャラ</dt><dd>${esc(charas(it).join("、"))}</dd>`:""}
+      ${schoolsOf(it).length?`<dt>学校</dt><dd>${esc(schoolsOf(it).join("、"))}</dd>`:""}
+      ${it.chara?`<dt>お譲りキャラ</dt><dd>${esc(it.chara)}</dd>`:""}
       ${it.cat?`<dt>種類</dt><dd>${esc(it.cat)}</dd>`:""}
       <dt>数量</dt><dd>${esc(it.qty||1)}点</dd>
       ${op(it)?`<dt>お譲り価格</dt><dd class="price">${esc(op(it))}</dd>`:""}
@@ -487,6 +510,7 @@ function drawLineup(){
   const have=charas({chara:$("#fChara").value});
   $("#lineupBox").hidden=!lineup.length;
   $("#lineup").innerHTML=lineup.map(c=>`<button class="chip" type="button" data-l="${esc(c)}" aria-pressed="${have.includes(c)}">${esc(c)}</button>`).join("");
+  autoSch();
 }
 $("#lineup").addEventListener("click",e=>{const b=e.target.closest("[data-l]");if(!b)return;const c=b.dataset.l;let have=charas({chara:$("#fChara").value});
   have=have.includes(c)?have.filter(x=>x!==c):[...have,c];$("#fChara").value=have.join("、");drawLineup()});
@@ -496,7 +520,7 @@ function openEditor(it){
   $("#eTitle").textContent=it?"グッズを編集":"グッズを登録";
   $("#fName").value=it?.name||"";$("#fWork").value=it?.work||(work!=="all"?work:"tenipuri");
   setCat(it?.cat||"");lineup=Array.isArray(it?.lineup)?it.lineup.map(String):[];$("#fRelease").value=it?.release||"";$("#fPrice").value=it?.price||"";$("#fOprice").value=it?op(it):"";$("#fWant").value=it?.want||"";$("#fChara").value=it?.chara||"";$("#fQty").value=it?.qty||1;
-  drawLineup();$("#fStatus").value=it?.status||"avail";$("#fCond").value=it?.cond||"";$("#fNote").value=it?.note||"";$("#fSrc").value=it?.src||"";$("#rFind").value="";$("#rMsg").textContent="";$("#ref").open=!it;
+  drawLineup();schTouched=!!(it&&Array.isArray(it.schools)&&it.schools.length);schSel=it?schoolsOf(it):[];if(!schTouched)autoSch();drawSchPick();$("#fStatus").value=it?.status||"avail";$("#fCond").value=it?.cond||"";$("#fNote").value=it?.note||"";$("#fSrc").value=it?.src||"";$("#rFind").value="";$("#rMsg").textContent="";$("#ref").open=!it;
   $("#fImg").value="";imgs=(it?.images||[]).map(id=>({id,crop:(it.crops||{})[id]||null}));drawThumbs();
   const d=$("#delBtn");d.hidden=!it;d.textContent="削除";d.dataset.arm="";
   open($("#editor"));setTimeout(()=>$("#fName").focus(),50);
@@ -527,7 +551,7 @@ $("#thumbs").addEventListener("click",e=>{const b=e.target.closest("[data-rm]");
   const p=e.target.closest("[data-crop]");if(p)openCrop(+p.dataset.crop)});
 
 // URLから入力
-const CAT_KEYS=[["アクリルキーホルダー",/アクリルキーホルダー|アクキー/],["アクリルスタンド",/アクリルスタンド|アクスタ/],["缶バッジ",/缶バッジ|カンバッジ/],["ブロマイド・写真",/ブロマイド|インスタントフォト|フォト|写真/],["色紙・イラストカード",/色紙|イラストカード/],["トレーディングカード",/カード/],["ぬいぐるみ・マスコット",/ぬいぐるみ|ぬい|マスコット/],["ラバーストラップ",/ラバー/],["ウェア・タオル",/タオル|Tシャツ|パーカー/],["CD・DVD",/CD|DVD|Blu-ray/i],["本・雑誌",/雑誌|ファンブック|画集|コミックス/],["文房具・雑貨",/ステッカー|ノート|クリアファイル|ポーチ/]];
+const CAT_KEYS=[["アクリルキーホルダー",/アクリルキーホルダー|アクキー/],["アクリルスタンド",/アクリルスタンド|アクスタ/],["缶バッジ",/缶バッジ|カンバッジ/],["ブロマイド・写真",/ブロマイド|インスタントフォト|フォト|写真/],["色紙・イラストカード",/色紙|イラストカード/],["トレーディングカード",/カード/],["ぬいぐるみ・マスコット",/ぬいぐるみ|ぬい|マスコット/],["ラバーストラップ",/ラバー/],["ウェア・タオル",/タオル|Tシャツ|パーカー/],["CD・DVD",/CD|DVD|Blu-ray/i],["本・雑誌",/雑誌|ファンブック|画集|コミックス/],["ステッカー",/ステッカー|シール/],["文房具・雑貨",/ノート|クリアファイル|ポーチ/]];
 const rMsg=t=>$("#rMsg").textContent=t;
 function findProduct(o){
   if(!o||typeof o!=="object")return null;
@@ -610,7 +634,7 @@ window.addEventListener("resize",()=>{if($("#cropper").classList.contains("open"
 
 $("#form").addEventListener("submit",async e=>{
   e.preventDefault();if(!admin)return;
-  const data={name:$("#fName").value.trim(),work:$("#fWork").value,cat:catSel==="__other"||(catSel&&!CATS.includes(catSel))?$("#fCat").value.trim():catSel,lineup,release:$("#fRelease").value.trim(),price:$("#fPrice").value.trim(),oprice:$("#fOprice").value.trim(),want:$("#fWant").value.trim(),chara:$("#fChara").value.trim(),
+  const data={name:$("#fName").value.trim(),work:$("#fWork").value,cat:catSel==="__other"||(catSel&&!CATS.includes(catSel))?$("#fCat").value.trim():catSel,lineup,schools:$("#fWork").value==="tenipuri"?schSel:[],release:$("#fRelease").value.trim(),price:$("#fPrice").value.trim(),oprice:$("#fOprice").value.trim(),want:$("#fWant").value.trim(),chara:$("#fChara").value.trim(),
     qty:Math.max(1,parseInt($("#fQty").value)||1),status:$("#fStatus").value,cond:$("#fCond").value.trim(),note:$("#fNote").value.trim(),src:/^https:\/\//.test($("#fSrc").value.trim())?$("#fSrc").value.trim():"",
     images:imgs.map(i=>i.id),crops:Object.fromEntries(imgs.filter(i=>i.crop).map(i=>[i.id,i.crop])),createdAt:editing?.createdAt||Date.now(),updatedAt:Date.now()};
   if(!data.name)return;
@@ -640,7 +664,21 @@ $("#sForm").addEventListener("submit",async e=>{
   catch{toast("保存できませんでした")}
 });
 
-$("#tabs").addEventListener("click",e=>{const b=e.target.closest("[data-w]");if(!b)return;work=b.dataset.w;chara="";
+function drawSchoolFilter(){
+  const el=$("#schools");el.hidden=work!=="tenipuri";
+  if(el.hidden)return;
+  el.innerHTML=SCHOOLS.map(sc=>`<button class="chip" type="button" data-s="${esc(sc)}" aria-pressed="${sc===school}">${esc(sc)}</button>`).join("");
+}
+$("#schools").addEventListener("click",e=>{const b=e.target.closest("[data-s]");if(!b)return;school=school===b.dataset.s?"":b.dataset.s;drawSchoolFilter();render()});
+function drawSchPick(){
+  $("#schoolBox").hidden=$("#fWork").value!=="tenipuri";
+  $("#schPick").innerHTML=SCHOOLS.map(sc=>`<button type="button" aria-checked="${schSel.includes(sc)}" role="checkbox" data-sc="${esc(sc)}">${esc(sc)}</button>`).join("");
+}
+function autoSch(){if(schTouched)return;schSel=detectSchools($("#fChara").value+" "+lineup.join(" "));drawSchPick()}
+$("#schPick").addEventListener("click",e=>{const b=e.target.closest("[data-sc]");if(!b)return;const sc=b.dataset.sc;schTouched=true;schSel=schSel.includes(sc)?schSel.filter(x=>x!==sc):[...schSel,sc];drawSchPick()});
+$("#fChara").addEventListener("input",autoSch);
+$("#fWork").addEventListener("change",drawSchPick);
+$("#tabs").addEventListener("click",e=>{const b=e.target.closest("[data-w]");if(!b)return;work=b.dataset.w;chara="";school="";drawSchoolFilter();
   document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-pressed",t===b));render()});
 $("#grid").addEventListener("click",e=>{
   const q=e.target.closest("[data-qt]");if(q&&admin&&!selMode){e.stopPropagation();openTweet([q.dataset.qt]);return}
@@ -689,13 +727,15 @@ function buildTweet(){
   let want=wants.join("、");
   if(tType==="交換・譲渡"){want=[want,prices.join("、")].filter(Boolean).join(" or ")}
   else if(!want)want=prices.join("、");
-  const lines=[`【${tType}】`,...its.map(x=>x.name),"",`譲｜${gives.join("、")}`,`求｜${want}`,"",tFoot()];
+  const sp=t=>String(t).replace(/[、,，][ 　]*/g," ").split("\n").map(l=>l.replace(/ +/g," ").trim()).join("\n").trim();
+  const lines=[`【${tType}】`,...its.map(x=>x.name),"",`譲｜${sp(its.map(x=>String(x.chara||"").trim()).filter(Boolean).join(" "))}`,`求｜${sp(want)}`,"",...uniq(its.map(x=>x.cond)),tFoot()];
   if($("#tUrl").checked)lines.push("",siteUrl());
   $("#tText").value=lines.join("\n");countTweet();
 }
 function countTweet(){
   let n=0;for(const ch of $("#tText").value)n+=/[\x00-\x7f\uff61-\uff9f]/.test(ch)?1:2;
   if($("#tUrl").checked)n=n-[...siteUrl()].length+23;
+  setPost();
   $("#tCount").textContent=`文字数の目安：${Math.ceil(n/2)} / 140${n>280?"（多すぎます）":""}`;
 }
 function openTweet(ids){
@@ -722,7 +762,8 @@ $("#tFootSave").addEventListener("click",async()=>{
   try{cfg={...cfg,tweetFoot:$("#tFoot").value.trim()};await api("config",{cfg});buildTweet();toast("定型文を保存しました")}catch{toast("保存できませんでした")}
 });
 $("#tCopy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("#tText").value);toast("コピーしました")}catch{toast("コピーできませんでした")}});
-$("#tPost").addEventListener("click",()=>{window.open("https://x.com/intent/post?text="+encodeURIComponent($("#tText").value),"_blank","noopener")});
+function setPost(){$("#tPost").href="https://twitter.com/intent/tweet?text="+encodeURIComponent($("#tText").value)}
+$("#tPost").addEventListener("click",setPost);
 
 $("#logout").addEventListener("click",()=>{key="";try{localStorage.removeItem("oyuzuri-key")}catch{}setAdmin(false);toast("ログアウトしました")});
 if(!API){loaded=true;$("#count").textContent="";$("#grid").innerHTML=`<div class="empty"><b>準備中です</b>index.html の API に Apps Script のURLを入れてください。</div>`}
