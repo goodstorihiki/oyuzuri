@@ -745,7 +745,8 @@ function buildTweet(){
   if(tType==="交換・譲渡"){want=[want,prices.join("、")].filter(Boolean).join(" or ")}
   else if(!want)want=prices.join("、");
   const sp=t=>String(t).replace(/[、,，][ 　]*/g," ").split("\n").map(l=>l.replace(/ +/g," ").trim()).join("\n").trim();
-  const lines=[`【${tType}】`,...its.map(x=>x.name),"",`譲｜${sp(its.map(x=>String(x.chara||"").trim()).filter(Boolean).join(" "))}`,`求｜${sp(want)}`,"",...uniq(its.map(x=>x.cond)),tFoot()];
+  const CNAME={tenipuri:"新テニスの王子様 テニプリ",gs:"ときメモGS"};
+  const lines=[`【${tType}】`,...its.map(x=>[CNAME[x.work],x.name].filter(Boolean).join(" ")),"",`譲｜${sp(its.map(x=>String(x.chara||"").trim()).filter(Boolean).join(" "))}`,`求｜${sp(want)}`,"",...uniq(its.map(x=>x.cond)),tFoot()];
   if($("#tUrl").checked)lines.push("",siteUrl());
   $("#tText").value=lines.join("\n");countTweet();
 }
