@@ -139,6 +139,21 @@ form textarea{min-height:80px;resize:vertical}
 .foot{text-align:center;padding:0 0 100px}
 .foot button{border:0;background:none;color:var(--sub);font-size:13px;min-height:44px;padding:0 16px}
 .is-admin .foot button{display:none}
+.selbar{position:fixed;left:0;right:0;bottom:0;z-index:5;display:none;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#fff;border-top:1.5px solid var(--line);box-shadow:0 -6px 18px rgba(170,110,100,.12);padding:12px max(4vw,16px) max(12px,env(safe-area-inset-bottom))}
+.selbar .selbtns{display:flex;gap:8px}
+body.selecting .selbar{display:flex}
+body.selecting .fab{display:none!important}
+body.selecting .item{outline:2px dashed var(--line);outline-offset:-2px}
+.item.picked{outline:3px solid var(--pink)!important;outline-offset:-3px}
+.item .pk{display:none;position:absolute;right:10px;top:10px;z-index:2;width:30px;height:30px;border-radius:50%;background:#fff;border:2px solid var(--line);align-items:center;justify-content:center;font-weight:700;color:#fff}
+body.selecting .item .pk{display:flex}
+.item.picked .pk{background:var(--pink);border-color:var(--pink)}
+.item{position:relative}
+.qt{display:none;margin-top:4px;align-self:flex-start;border:1.5px solid var(--line);background:#fff;border-radius:999px;font-size:12px;padding:4px 12px;min-height:32px;color:var(--ink)}
+.is-admin .qt{display:inline-flex}
+body.selecting .qt{display:none}
+.tsel{display:flex;flex-direction:column;gap:6px}
+.tsel div{background:var(--pale);border-radius:12px;padding:8px 12px;font-size:14px;line-height:1.4}
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#fff;color:var(--ink);box-shadow:var(--shadow);border:1.5px solid var(--line);padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
 #toast.show{opacity:1}
 .note{font-size:13px;color:var(--sub);text-align:center;padding:8px 0 0}
@@ -156,6 +171,7 @@ form textarea{min-height:80px;resize:vertical}
     </div>
     <div class="admin">
       <button class="ghost" id="openSettings" type="button">サイト設定</button>
+      <button class="ghost" id="openTweet" type="button">お知らせ文を作る</button>
       <button class="ghost" id="logout" type="button">ログアウト</button>
     </div>
   </div>
@@ -186,6 +202,10 @@ form textarea{min-height:80px;resize:vertical}
 
 <footer class="foot"><button type="button" id="adminLink">管理</button></footer>
 <button class="fab" id="addBtn" type="button">＋ グッズを登録</button>
+<div class="selbar" id="selbar" role="region" aria-label="お知らせ文のグッズ選択">
+  <span id="selCount">グッズをタップして選んでください</span>
+  <span class="selbtns"><button class="btn" type="button" id="selCancel">やめる</button><button class="btn main" type="button" id="selGo" disabled>文面を作る</button></span>
+</div>
 <div class="modal" id="login" role="dialog" aria-modal="true" aria-labelledby="lTitle">
   <div class="sheet">
     <button class="x" type="button" data-close aria-label="閉じる">✕</button>
@@ -260,6 +280,35 @@ form textarea{min-height:80px;resize:vertical}
   </div>
 </div>
 
+<div class="modal" id="tweet" role="dialog" aria-modal="true" aria-labelledby="tTitle">
+  <div class="sheet">
+    <button class="x" type="button" data-close aria-label="閉じる">✕</button>
+    <h2 id="tTitle">お知らせ文を作る</h2>
+    <label>グッズ</label>
+    <div class="tsel" id="tSel"></div>
+    <button class="btn" type="button" id="tRepick" style="margin-top:8px">一覧からグッズを選び直す</button>
+    <label id="tTypeLbl">種類</label>
+    <div class="catpick" id="tType" role="radiogroup" aria-labelledby="tTypeLbl">
+      <button type="button" role="radio" aria-checked="true" data-t="交換">交換</button>
+      <button type="button" role="radio" aria-checked="false" data-t="交換・譲渡">交換・譲渡</button>
+    </div>
+    <label class="ck" style="display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" id="tUrl" style="width:20px;height:20px;min-height:0;accent-color:var(--pink)"> サイトのURLを最後に入れる</label>
+    <label for="tText">文面（ここで直接直せます）</label>
+    <textarea id="tText" rows="10" style="min-height:220px"></textarea>
+    <p class="hint" id="tCount"></p>
+    <details style="margin-top:8px">
+      <summary style="cursor:pointer;font-size:14px;font-weight:700;min-height:36px;display:flex;align-items:center">最後の定型文を変える</summary>
+      <textarea id="tFoot" rows="3"></textarea>
+      <button class="btn" type="button" id="tFootSave" style="margin-top:8px">定型文を保存</button>
+    </details>
+    <div class="row">
+      <button class="btn main" type="button" id="tCopy">コピー</button>
+      <button class="btn" type="button" id="tPost">Xで投稿する</button>
+      <button class="btn" type="button" data-close>閉じる</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal" id="settings" role="dialog" aria-modal="true" aria-labelledby="sTitle">
   <div class="sheet">
     <button class="x" type="button" data-close aria-label="閉じる">✕</button>
@@ -316,7 +365,7 @@ function cover(id,c){
   }
   return st;
 }
-let items=[],cfg={},admin=false,work="all",chara="",editing=null,imgs=[],loaded=false;
+let selMode=false,sel=new Set(),items=[],cfg={},admin=false,work="all",chara="",editing=null,imgs=[],loaded=false;
 
 $("#tabs").innerHTML=[["all","すべて"],...WORKS].map(([k,v])=>`<button class="tab" type="button" data-w="${k}" aria-pressed="${k==="all"}">${v}</button>`).join("");
 $("#fWork").innerHTML=WORKS.map(([k,v])=>`<option value="${k}">${v}</option>`).join("");
@@ -347,11 +396,11 @@ function renderChips(){
 function op(it){const v=it.oprice;if(v===""||v==null)return "";return typeof v==="number"?"¥"+v.toLocaleString():String(v)}
 function rowItem(it){
   const src=it.images&&it.images[0]?blob(it.images[0]):"";
-  return `<button class="item row-i${it.status==="done"?" is-done":""}" type="button" data-id="${esc(it.id)}">
+  return `<button class="item row-i${it.status==="done"?" is-done":""}${sel.has(it.id)?" picked":""}" type="button" data-id="${esc(it.id)}" aria-pressed="${selMode?sel.has(it.id):"false"}"><span class="pk" aria-hidden="true">✓</span>
     <span class="av">${src?`<span class="cv" style="${cover(it.images[0],(it.crops||{})[it.images[0]])}"></span>`:`<span>${esc(WN[it.work]||"")}</span>`}</span>
     <span class="bd"><span class="nm">${esc(it.name)}</span>
     <span class="pills"><span class="pill ${esc(it.status)}">${esc(ST[it.status]||"")}</span><span class="pill qty">${esc(it.qty||1)}点</span>${it.cat?`<span class="pill cat">${esc(it.cat)}</span>`:""}</span>
-    ${it.chara||op(it)?`<span class="who">${esc(charas(it).join("・"))}${op(it)?` <span class="price">${esc(op(it))}</span>`:""}</span>`:""}</span></button>`;
+    ${it.chara||op(it)?`<span class="who">${esc(charas(it).join("・"))}${op(it)?` <span class="price">${esc(op(it))}</span>`:""}</span>`:""}<span class="qt" role="button" tabindex="0" data-qt="${esc(it.id)}">お知らせ文</span></span></button>`;
 }
 let view="card";try{view=localStorage.getItem("oyuzuri-view")||"card"}catch{}
 function setView(v){view=v;try{localStorage.setItem("oyuzuri-view",v)}catch{}
@@ -361,12 +410,13 @@ document.querySelector(".views").addEventListener("click",e=>{const b=e.target.c
 function card(it){
   const src=it.images&&it.images[0]?blob(it.images[0]):"";
   const meta=[charas(it).join("・"),it.cat].filter(Boolean).join(" ／ ");
-  return `<button class="item${it.status==="done"?" is-done":""}" type="button" data-id="${esc(it.id)}">
+  return `<button class="item${it.status==="done"?" is-done":""}${sel.has(it.id)?" picked":""}" type="button" data-id="${esc(it.id)}" aria-pressed="${selMode?sel.has(it.id):"false"}"><span class="pk" aria-hidden="true">✓</span>
     <div class="ph">${src?`<span class="cv" style="${cover(it.images[0],(it.crops||{})[it.images[0]])}"></span>`:`<span class="noimg">${esc(it.name)}</span>`}
     <span class="tag ${esc(it.status)}">${esc(ST[it.status]||"")}</span></div>
     <span class="nm">${esc(it.name)}</span>
     <span class="meta">${esc(meta)}${it.qty>1?` ／ ${esc(it.qty)}点`:""}</span>
-    ${op(it)?`<span class="meta price">${esc(op(it))}</span>`:""}</button>`;
+    ${op(it)?`<span class="meta price">${esc(op(it))}</span>`:""}
+    <span class="qt" role="button" tabindex="0" data-qt="${esc(it.id)}">お知らせ文</span></button>`;
 }
 
 function render(){
@@ -415,9 +465,9 @@ function showDetail(id){
     </dl>
     ${cfg.howto||cfg.contact?`<div class="howto">${esc([cfg.howto,cfg.contact].filter(Boolean).join("\n"))}</div>`:""}
     <div class="row"><button class="btn main" type="button" id="copyName">商品名をコピー</button>
-    ${admin?`<button class="btn" type="button" id="editThis">編集する</button>`:""}</div>`;
+    ${admin?`<button class="btn" type="button" id="editThis">編集する</button><button class="btn" type="button" id="tweetThis">お知らせ文</button>`:""}</div>`;
   $("#copyName").onclick=async()=>{try{await navigator.clipboard.writeText(`【${WN[it.work]||""}】${it.name}${it.chara?"（"+charas(it).join("、")+"）":""}`);toast("コピーしました")}catch{toast("コピーできませんでした")}};
-  if(admin)$("#editThis").onclick=()=>{close($("#detail"));openEditor(it)};
+  if(admin){$("#editThis").onclick=()=>{close($("#detail"));openEditor(it)};$("#tweetThis").onclick=()=>{close($("#detail"));openTweet([it.id])}}
   open($("#detail"));
 }
 
@@ -586,13 +636,17 @@ $("#openSettings").addEventListener("click",()=>{
 });
 $("#sForm").addEventListener("submit",async e=>{
   e.preventDefault();
-  try{cfg={title:$("#sName").value.trim(),intro:$("#sIntro").value.trim(),contact:$("#sContact").value.trim(),howto:$("#sHow").value.trim()};await api("config",{cfg});renderCfg();close($("#settings"));toast("保存しました")}
+  try{cfg={...cfg,title:$("#sName").value.trim(),intro:$("#sIntro").value.trim(),contact:$("#sContact").value.trim(),howto:$("#sHow").value.trim()};await api("config",{cfg});renderCfg();close($("#settings"));toast("保存しました")}
   catch{toast("保存できませんでした")}
 });
 
 $("#tabs").addEventListener("click",e=>{const b=e.target.closest("[data-w]");if(!b)return;work=b.dataset.w;chara="";
   document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-pressed",t===b));render()});
-$("#grid").addEventListener("click",e=>{const b=e.target.closest("[data-id]");if(b)showDetail(b.dataset.id)});
+$("#grid").addEventListener("click",e=>{
+  const q=e.target.closest("[data-qt]");if(q&&admin&&!selMode){e.stopPropagation();openTweet([q.dataset.qt]);return}
+  const b=e.target.closest("[data-id]");if(!b)return;
+  if(selMode){const id=b.dataset.id;sel.has(id)?sel.delete(id):sel.add(id);updSel();render();return}
+  showDetail(b.dataset.id)});
 $("#q").addEventListener("input",render);
 $("#catFilter").addEventListener("change",e=>{catF=e.target.value;render()});
 $("#clear").addEventListener("click",()=>{$("#q").value="";render();$("#q").focus()});
@@ -602,7 +656,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelect
 
 setView(view);
 
-function setAdmin(v){admin=v;document.body.classList.toggle("is-admin",v);render()}
+function setAdmin(v){admin=v;if(!v&&selMode)endSelect();document.body.classList.toggle("is-admin",v);render()}
 async function load(){
   try{
     const r=await fetch(API+(API.includes("?")?"&":"?")+"action=list&t="+Date.now());
@@ -618,6 +672,58 @@ $("#lForm").addEventListener("submit",async e=>{
   try{key=k;await api("login");try{localStorage.setItem("oyuzuri-key",k)}catch{}close($("#login"));setAdmin(true);toast("ログインしました")}
   catch{key="";toast("パスワードが違います")}
 });
+// お知らせ文
+const FOOT_DEF="都内手渡し／郵送どちらでも対応可能です！\nお気軽にお声がけ下さい🙇‍♀️";
+let tType="交換";
+const tFoot=()=>cfg.tweetFoot!=null&&cfg.tweetFoot!==""?cfg.tweetFoot:FOOT_DEF;
+function siteUrl(){return location.origin+location.pathname}
+let tIds=[];
+const uniq=a=>[...new Set(a.map(x=>String(x).trim()).filter(Boolean))];
+function buildTweet(){
+  const its=tIds.map(id=>items.find(x=>x.id===id)).filter(Boolean);
+  $("#tSel").innerHTML=its.map(x=>`<div>${esc(x.name)}</div>`).join("")||`<div>グッズが選ばれていません</div>`;
+  if(!its.length){$("#tText").value="";countTweet();return}
+  const gives=uniq(its.flatMap(charas));
+  const wants=uniq(its.map(x=>x.want));
+  const prices=uniq(its.map(op));
+  let want=wants.join("、");
+  if(tType==="交換・譲渡"){want=[want,prices.join("、")].filter(Boolean).join(" or ")}
+  else if(!want)want=prices.join("、");
+  const lines=[`【${tType}】`,...its.map(x=>x.name),"",`譲｜${gives.join("、")}`,`求｜${want}`,"",tFoot()];
+  if($("#tUrl").checked)lines.push("",siteUrl());
+  $("#tText").value=lines.join("\n");countTweet();
+}
+function countTweet(){
+  let n=0;for(const ch of $("#tText").value)n+=/[\x00-\x7f\uff61-\uff9f]/.test(ch)?1:2;
+  if($("#tUrl").checked)n=n-[...siteUrl()].length+23;
+  $("#tCount").textContent=`文字数の目安：${Math.ceil(n/2)} / 140${n>280?"（多すぎます）":""}`;
+}
+function openTweet(ids){
+  tIds=ids||[];$("#tFoot").value=tFoot();buildTweet();open($("#tweet"));
+}
+function updSel(){
+  $("#selCount").textContent=sel.size?`${sel.size}件 選択中`:"グッズをタップして選んでください";
+  $("#selGo").disabled=!sel.size;
+}
+function startSelect(pre){
+  selMode=true;sel=new Set(pre||[]);document.body.classList.add("selecting");updSel();render();
+  toast("お知らせに載せるグッズをタップしてください");
+}
+function endSelect(){selMode=false;sel=new Set();document.body.classList.remove("selecting");render()}
+$("#openTweet").addEventListener("click",()=>startSelect());
+$("#selCancel").addEventListener("click",endSelect);
+$("#selGo").addEventListener("click",()=>{const ids=[...sel];endSelect();openTweet(ids)});
+$("#tRepick").addEventListener("click",()=>{close($("#tweet"));startSelect(tIds)});
+$("#tUrl").addEventListener("change",buildTweet);
+$("#tText").addEventListener("input",countTweet);
+$("#tType").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(!b)return;tType=b.dataset.t;
+  document.querySelectorAll("#tType button").forEach(x=>x.setAttribute("aria-checked",x===b));buildTweet()});
+$("#tFootSave").addEventListener("click",async()=>{
+  try{cfg={...cfg,tweetFoot:$("#tFoot").value.trim()};await api("config",{cfg});buildTweet();toast("定型文を保存しました")}catch{toast("保存できませんでした")}
+});
+$("#tCopy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("#tText").value);toast("コピーしました")}catch{toast("コピーできませんでした")}});
+$("#tPost").addEventListener("click",()=>{window.open("https://x.com/intent/post?text="+encodeURIComponent($("#tText").value),"_blank","noopener")});
+
 $("#logout").addEventListener("click",()=>{key="";try{localStorage.removeItem("oyuzuri-key")}catch{}setAdmin(false);toast("ログアウトしました")});
 if(!API){loaded=true;$("#count").textContent="";$("#grid").innerHTML=`<div class="empty"><b>準備中です</b>index.html の API に Apps Script のURLを入れてください。</div>`}
 else{
