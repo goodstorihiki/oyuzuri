@@ -158,6 +158,11 @@ body.selecting .qt{display:none}
 #schools::-webkit-scrollbar{display:none}
 #schools .chip{flex:none;min-height:32px;padding:4px 12px;font-size:13px}
 .bar select{min-height:36px!important;font-size:13px!important}
+[hidden]{display:none!important}
+#title{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.toplogin{position:absolute;top:8px;right:max(4vw,16px);border:0;background:none;color:var(--sub);font-size:12px;padding:6px 4px;min-height:32px;z-index:2}
+.is-admin .toplogin{display:none}
+header h1{padding-right:56px}
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#fff;color:var(--ink);box-shadow:var(--shadow);border:1.5px solid var(--line);padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
 #toast.show{opacity:1}
 .note{font-size:13px;color:var(--sub);text-align:center;padding:8px 0 0}
@@ -173,6 +178,7 @@ body.selecting .qt{display:none}
       <p id="intro">テニスの王子様・ときメモGSのグッズを中心に、お譲りできるものを載せています。推しの名前で検索してください。</p>
       <p id="contact"></p>
     </div>
+    <button class="toplogin" id="topLogin" type="button">管理</button>
     <div class="admin">
       <button class="ghost" id="openSettings" type="button">サイト設定</button>
       <button class="ghost" id="openTweet" type="button">お知らせ文を作る</button>
@@ -709,6 +715,12 @@ async function load(){
     renderCfg();render();
   }catch{if(!loaded){loaded=true;$("#count").textContent="データを読み込めませんでした。少し待ってから開き直してください";render()}}
 }
+let tapN=0,tapT=0;
+$("#title").addEventListener("click",()=>{
+  if(admin)return;const now=Date.now();tapN=now-tapT<600?tapN+1:1;tapT=now;
+  if(tapN>=3){tapN=0;$("#lPass").value="";open($("#login"));setTimeout(()=>$("#lPass").focus(),50)}
+});
+$("#topLogin").addEventListener("click",()=>{$("#lPass").value="";open($("#login"));setTimeout(()=>$("#lPass").focus(),50)});
 $("#adminLink").addEventListener("click",()=>{$("#lPass").value="";open($("#login"));setTimeout(()=>$("#lPass").focus(),50)});
 $("#lForm").addEventListener("submit",async e=>{
   e.preventDefault();const k=$("#lPass").value;
