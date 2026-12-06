@@ -25,7 +25,7 @@ button{cursor:pointer;display:inline-flex;align-items:center;justify-content:cen
 .item{justify-content:flex-start;align-items:stretch;text-align:left}
 :focus-visible{outline:3px solid var(--pink);outline-offset:2px}
 .wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
-header{position:relative;background:var(--head);color:var(--ink);padding:18px 0 64px}
+header{position:relative;background:var(--head);color:var(--ink);padding:16px 0 52px}
 header::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:28px;background:radial-gradient(circle at 20px 28px,var(--bg) 20px,transparent 21px) 0 0/40px 28px repeat-x}
 header .admin,.top{position:relative;z-index:1}
 header .wrap{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
@@ -35,24 +35,24 @@ header h1{margin:0;font-size:clamp(24px,5vw,40px);line-height:1.05;text-wrap:bal
 .admin{display:none;gap:8px;flex-wrap:wrap}
 .is-admin .admin{display:flex}
 .ghost{font-size:13px;min-height:36px!important;padding:6px 14px!important;background:#fff;border:1.5px solid var(--line);color:var(--ink);border-radius:999px;padding:9px 16px;min-height:44px}
-.top{margin-top:-40px;display:flex;gap:10px;align-items:center}
-.searchbox{flex:1;background:var(--card);border-radius:999px;padding-inline:20px!important;box-shadow:var(--shadow);padding:14px;display:flex;gap:10px;align-items:center;border:1px solid var(--line)}
+.top{margin-top:-30px;display:flex;gap:10px;align-items:center}
+.searchbox{flex:1;background:var(--card);border-radius:999px;padding-inline:20px!important;box-shadow:var(--shadow);padding:4px 14px;display:flex;gap:8px;align-items:center;border:1px solid var(--line)}
 .searchbox svg{flex:none;color:var(--pink)}
-#q{flex:1;border:0;background:transparent;font-size:18px;padding:8px 4px;min-height:44px;outline:none}
+#q{flex:1;border:0;background:transparent;font-size:16px;padding:6px 2px;min-height:40px;outline:none}
 #clear{flex:none;border:0;background:var(--pale);border-radius:999px;width:36px;height:36px;padding:0;display:none}
-.tabs{display:flex;gap:8px;margin:20px 0 10px;overflow-x:auto;padding-bottom:4px}
-.tab{flex:none;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:8px 16px;min-height:44px;font-weight:600}
+.tabs{display:flex;gap:6px;margin:14px 0 8px;overflow-x:auto;padding-bottom:2px}
+.tab{flex:none;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;min-height:38px;font-size:14px;font-weight:600}
 .tab[aria-pressed=true]{background:var(--rose);color:var(--ink);border-color:var(--rose)}
 .tab[data-w=tenipuri][aria-pressed=true]{background:#c4e8d3;border-color:#c4e8d3;color:#2f5a42}
 .tab[data-w=gs][aria-pressed=true]{background:#ddd2f4;border-color:#ddd2f4;color:#4b3a78}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
 .chip{border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:6px 12px;font-size:14px;min-height:36px}
 .chip[aria-pressed=true]{background:var(--rose);border-color:var(--rose);color:var(--ink)}
-.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;color:var(--sub);font-size:14px;margin-bottom:12px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;color:var(--sub);font-size:13px;margin-bottom:10px}
 .bar label{display:flex;gap:6px;align-items:center;min-height:44px}
 .bar input{width:20px;height:20px;accent-color:var(--pink)}
-.views{flex:none;display:flex;gap:4px;padding:5px;background:var(--card);border:1px solid var(--line);border-radius:999px;box-shadow:var(--shadow)}
-.views button{width:48px;height:48px;padding:0;border:0;border-radius:999px;background:transparent;color:var(--ink)}
+.views{flex:none;display:flex;gap:2px;padding:3px;background:var(--card);border:1px solid var(--line);border-radius:999px;box-shadow:var(--shadow)}
+.views button{width:40px;height:40px;padding:0;border:0;border-radius:999px;background:transparent;color:var(--ink)}
 .views button[aria-pressed=true]{background:var(--rose)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(170px,44vw),1fr));gap:clamp(10px,2vw,22px);padding-bottom:40px}
 .item{background:none;border:0;padding:0;text-align:left;display:flex;flex-direction:column;gap:6px}
@@ -154,6 +154,10 @@ body.selecting .item .pk{display:flex}
 body.selecting .qt{display:none}
 .tsel{display:flex;flex-direction:column;gap:6px}
 .tsel div{background:var(--pale);border-radius:12px;padding:8px 12px;font-size:14px;line-height:1.4}
+#schools{flex-wrap:nowrap;overflow-x:auto;margin:0 0 8px;padding-bottom:2px;scrollbar-width:none}
+#schools::-webkit-scrollbar{display:none}
+#schools .chip{flex:none;min-height:32px;padding:4px 12px;font-size:13px}
+.bar select{min-height:36px!important;font-size:13px!important}
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#fff;color:var(--ink);box-shadow:var(--shadow);border:1.5px solid var(--line);padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
 #toast.show{opacity:1}
 .note{font-size:13px;color:var(--sub);text-align:center;padding:8px 0 0}
@@ -181,7 +185,7 @@ body.selecting .qt{display:none}
   <div class="top">
   <div class="searchbox" role="search">
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5" stroke-linecap="round"/></svg>
-    <input id="q" type="search" placeholder="推しの名前・グッズ名で検索（例：跡部、缶バッジ）" aria-label="検索" autocomplete="off">
+    <input id="q" type="search" placeholder="推し・グッズ名で検索" aria-label="検索" autocomplete="off">
     <button id="clear" type="button" aria-label="検索をクリア">✕</button>
   </div>
   <div class="views" role="group" aria-label="表示切り替え">
@@ -348,6 +352,7 @@ const WN=Object.fromEntries(WORKS);
 const CATS=["缶バッジ","アクリルスタンド","アクリルキーホルダー","トレーディングカード","ブロマイド・写真","色紙・イラストカード","ぬいぐるみ・マスコット","ラバーストラップ","ステッカー","ウェア・タオル","文房具・雑貨","CD・DVD","本・雑誌"];
 let catSel="",catF="",lineup=[];
 const SCHOOLS=["青春学園中等部","不動峰中学校","聖ルドルフ学院中学校","山吹中学校","氷帝学園中等部","六角中学校","立海大附属中学校","四天宝寺中学校","比嘉中学校","高校生"];
+const SCH_SHORT={"青春学園中等部":"青学","不動峰中学校":"不動峰","聖ルドルフ学院中学校":"ルドルフ","山吹中学校":"山吹","氷帝学園中等部":"氷帝","六角中学校":"六角","立海大附属中学校":"立海","四天宝寺中学校":"四天宝寺","比嘉中学校":"比嘉","高校生":"高校生"};
 const SCH_NAMES={
 "青春学園中等部":["手塚国光","手塚","大石秀一郎","大石","不二周助","周助","菊丸英二","菊丸","乾貞治","乾","河村隆","河村","桃城武","桃城","海堂薫","海堂","越前リョーマ","越前","リョーマ"],
 "不動峰中学校":["橘桔平","橘","神尾アキラ","神尾","伊武深司","伊武","石田鉄","桜井雅也","内村京介","内村","森辰徳"],
@@ -667,12 +672,12 @@ $("#sForm").addEventListener("submit",async e=>{
 function drawSchoolFilter(){
   const el=$("#schools");el.hidden=work!=="tenipuri";
   if(el.hidden)return;
-  el.innerHTML=SCHOOLS.map(sc=>`<button class="chip" type="button" data-s="${esc(sc)}" aria-pressed="${sc===school}">${esc(sc)}</button>`).join("");
+  el.innerHTML=SCHOOLS.map(sc=>`<button class="chip" type="button" data-s="${esc(sc)}" aria-pressed="${sc===school}" aria-label="${esc(sc)}">${esc(SCH_SHORT[sc]||sc)}</button>`).join("");
 }
 $("#schools").addEventListener("click",e=>{const b=e.target.closest("[data-s]");if(!b)return;school=school===b.dataset.s?"":b.dataset.s;drawSchoolFilter();render()});
 function drawSchPick(){
   $("#schoolBox").hidden=$("#fWork").value!=="tenipuri";
-  $("#schPick").innerHTML=SCHOOLS.map(sc=>`<button type="button" aria-checked="${schSel.includes(sc)}" role="checkbox" data-sc="${esc(sc)}">${esc(sc)}</button>`).join("");
+  $("#schPick").innerHTML=SCHOOLS.map(sc=>`<button type="button" aria-checked="${schSel.includes(sc)}" role="checkbox" data-sc="${esc(sc)}" aria-label="${esc(sc)}">${esc(SCH_SHORT[sc]||sc)}</button>`).join("");
 }
 function autoSch(){if(schTouched)return;schSel=detectSchools($("#fChara").value+" "+lineup.join(" "));drawSchPick()}
 $("#schPick").addEventListener("click",e=>{const b=e.target.closest("[data-sc]");if(!b)return;const sc=b.dataset.sc;schTouched=true;schSel=schSel.includes(sc)?schSel.filter(x=>x!==sc):[...schSel,sc];drawSchPick()});
