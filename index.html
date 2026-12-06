@@ -191,7 +191,7 @@ header h1{padding-right:56px}
   <div class="top">
   <div class="searchbox" role="search">
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5" stroke-linecap="round"/></svg>
-    <input id="q" type="search" placeholder="推し・グッズ名で検索" aria-label="検索" autocomplete="off">
+    <input id="q" type="search" placeholder="推しの名前で検索" aria-label="検索" autocomplete="off">
     <button id="clear" type="button" aria-label="検索をクリア">✕</button>
   </div>
   <div class="views" role="group" aria-label="表示切り替え">
@@ -411,7 +411,7 @@ function filtered(){
     if(chara&&!charas(it).includes(chara))return false;
     if(catF&&(it.cat||"")!==catF)return false;
     if(work==="tenipuri"&&school&&!schoolsOf(it).includes(school))return false;
-    const hay=norm([it.name,it.chara,it.cat,it.note,WN[it.work],(it.lineup||[]).join(" "),it.want].join(" "));
+    const hay=norm(it.chara);
     return toks.every(t=>hay.includes(t));
   }).sort((a,b)=>(a.status==="done")-(b.status==="done")||(b.createdAt||0)-(a.createdAt||0));
 }
