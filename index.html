@@ -40,8 +40,8 @@ header h1{margin:0;font-size:clamp(24px,5vw,40px);line-height:1.05;text-wrap:bal
 .searchbox svg{flex:none;color:var(--pink)}
 #q{flex:1;border:0;background:transparent;font-size:16px;padding:6px 2px;min-height:40px;outline:none}
 #clear{flex:none;border:0;background:var(--pale);border-radius:999px;width:36px;height:36px;padding:0;display:none}
-.tabs{display:flex;gap:6px;margin:14px 0 8px;overflow-x:auto;padding-bottom:2px}
-.tab{flex:none;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;min-height:38px;font-size:14px;font-weight:600}
+.tabs{display:flex;gap:5px;margin:14px 0 8px;overflow-x:auto;padding-bottom:2px}
+.tab{flex:none;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:5px 10px;min-height:34px;font-size:12.5px;font-weight:600}
 .tab[aria-pressed=true]{background:var(--rose);color:var(--ink);border-color:var(--rose)}
 .tab[data-w=tenipuri][aria-pressed=true]{background:#c4e8d3;border-color:#c4e8d3;color:#2f5a42}
 .tab[data-w=gs][aria-pressed=true]{background:#ddd2f4;border-color:#ddd2f4;color:#4b3a78}
@@ -163,6 +163,11 @@ body.selecting .qt{display:none}
 .toplogin{position:absolute;top:8px;right:max(4vw,16px);border:0;background:none;color:var(--sub);font-size:12px;padding:6px 4px;min-height:32px;z-index:2}
 .is-admin .toplogin{display:none}
 header h1{padding-right:56px}
+.dtitle{margin-top:6px}
+.cpy{display:inline-flex;vertical-align:middle;margin-left:8px;position:relative;top:-2px;border:1.5px solid var(--line);background:#fff;color:var(--pink);border-radius:10px;width:36px;height:36px;min-height:36px;padding:0}
+#tweet .sheet>label:not(.ck){display:block;font-size:14px;font-weight:700;margin:14px 0 6px}
+#tweet .ck{margin-top:12px}
+.back{display:inline-flex;align-items:center;gap:4px;border:0;background:var(--pale);color:var(--ink);border-radius:999px;height:40px;padding:0 16px 0 12px;font-size:14px;font-weight:700;margin-bottom:8px}
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#fff;color:var(--ink);box-shadow:var(--shadow);border:1.5px solid var(--line);padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
 #toast.show{opacity:1}
 .note{font-size:13px;color:var(--sub);text-align:center;padding:8px 0 0}
@@ -272,11 +277,9 @@ header h1{padding-right:56px}
       <input id="fOprice" placeholder="例：定価／1,000円＋送料／交換のみ">
       <label for="fWant">交換したいグッズ（任意）</label>
       <textarea id="fWant" placeholder="例：跡部景吾の同シリーズ缶バッジ、氷帝のアクスタなど"></textarea>
-      <div class="two">
-        <div><label for="fQty">数量</label><input id="fQty" type="number" min="1" value="1" inputmode="numeric"></div>
-        <div><label for="fStatus">状態</label>
-          <select id="fStatus"><option value="avail">お譲り可</option><option value="pending">お取引中</option><option value="done">お譲り済み</option></select></div>
-      </div>
+      <input id="fQty" type="hidden" value="1">
+      <label for="fStatus">状態</label>
+      <select id="fStatus"><option value="avail">お譲り可</option><option value="pending">お取引中</option><option value="done">お譲り済み</option></select>
       <label for="fCond">お譲り条件（任意）</label>
       <input id="fCond" placeholder="例：送料別／〇〇との交換も可">
       <label for="fSrc">参照元URL（任意）</label>
@@ -303,12 +306,13 @@ header h1{padding-right:56px}
     <label>グッズ</label>
     <div class="tsel" id="tSel"></div>
     <button class="btn" type="button" id="tRepick" style="margin-top:8px">一覧からグッズを選び直す</button>
-    <label id="tTypeLbl">種類</label>
+    <label id="tTypeLbl">投稿の種類</label>
     <div class="catpick" id="tType" role="radiogroup" aria-labelledby="tTypeLbl">
       <button type="button" role="radio" aria-checked="true" data-t="交換">交換</button>
       <button type="button" role="radio" aria-checked="false" data-t="交換・譲渡">交換・譲渡</button>
     </div>
-    <label class="ck" style="display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" id="tUrl" style="width:20px;height:20px;min-height:0;accent-color:var(--pink)"> サイトのURLを最後に入れる</label>
+    <label class="ck" style="display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" id="tUrl" style="width:20px;height:20px;min-height:0;accent-color:var(--pink)"> 商品ページのリンクを最後に入れる</label>
+    <p class="hint" style="margin-top:2px">グッズを複数選んだときは、サイトのトップのリンクになります。</p>
     <label for="tText">文面（ここで直接直せます）</label>
     <textarea id="tText" rows="10" style="min-height:220px"></textarea>
     <p class="hint" id="tCount"></p>
@@ -407,6 +411,7 @@ function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("show");cl
 function filtered(){
   const toks=$("#q").value.split(/[\s　]+/).map(norm).filter(Boolean);
   return items.filter(it=>{
+    if(!admin&&it.status==="done")return false;
     if(work!=="all"&&it.work!==work)return false;
     if(chara&&!charas(it).includes(chara))return false;
     if(catF&&(it.cat||"")!==catF)return false;
@@ -432,7 +437,7 @@ function rowItem(it){
   return `<button class="item row-i${it.status==="done"?" is-done":""}${sel.has(it.id)?" picked":""}" type="button" data-id="${esc(it.id)}" aria-pressed="${selMode?sel.has(it.id):"false"}"><span class="pk" aria-hidden="true">✓</span>
     <span class="av">${src?`<span class="cv" style="${cover(it.images[0],(it.crops||{})[it.images[0]])}"></span>`:`<span>${esc(WN[it.work]||"")}</span>`}</span>
     <span class="bd"><span class="nm">${esc(it.name)}</span>
-    <span class="pills"><span class="pill ${esc(it.status)}">${esc(ST[it.status]||"")}</span><span class="pill qty">${esc(it.qty||1)}点</span>${it.cat?`<span class="pill cat">${esc(it.cat)}</span>`:""}</span>
+    <span class="pills">${it.status!=="avail"?`<span class="pill ${esc(it.status)}">${esc(ST[it.status]||"")}</span>`:""}${it.cat?`<span class="pill cat">${esc(it.cat)}</span>`:""}</span>
     ${it.chara||op(it)?`<span class="who">${esc(charas(it).join("・"))}${op(it)?` <span class="price">${esc(op(it))}</span>`:""}</span>`:""}<span class="qt" role="button" tabindex="0" data-qt="${esc(it.id)}">お知らせ文</span></span></button>`;
 }
 let view="card";try{view=localStorage.getItem("oyuzuri-view")||"card"}catch{}
@@ -445,9 +450,9 @@ function card(it){
   const meta=[charas(it).join("・"),it.cat].filter(Boolean).join(" ／ ");
   return `<button class="item${it.status==="done"?" is-done":""}${sel.has(it.id)?" picked":""}" type="button" data-id="${esc(it.id)}" aria-pressed="${selMode?sel.has(it.id):"false"}"><span class="pk" aria-hidden="true">✓</span>
     <div class="ph">${src?`<span class="cv" style="${cover(it.images[0],(it.crops||{})[it.images[0]])}"></span>`:`<span class="noimg">${esc(it.name)}</span>`}
-    <span class="tag ${esc(it.status)}">${esc(ST[it.status]||"")}</span></div>
+    ${it.status!=="avail"?`<span class="tag ${esc(it.status)}">${esc(ST[it.status]||"")}</span>`:""}</div>
     <span class="nm">${esc(it.name)}</span>
-    <span class="meta">${esc(meta)}${it.qty>1?` ／ ${esc(it.qty)}点`:""}</span>
+    <span class="meta">${esc(meta)}</span>
     ${op(it)?`<span class="meta price">${esc(op(it))}</span>`:""}
     <span class="qt" role="button" tabindex="0" data-qt="${esc(it.id)}">お知らせ文</span></button>`;
 }
@@ -457,7 +462,8 @@ function render(){
   const list=filtered();
   $("#clear").style.display=$("#q").value?"inline-flex":"none";
   if(!loaded)return;
-  $("#count").textContent=`${list.length}件`+(items.length!==list.length?`（全${items.length}件中）`:"");
+  const tot=admin?items.length:items.filter(x=>x.status!=="done").length;
+  $("#count").textContent=`${list.length}件`+(tot!==list.length?`（全${tot}件中）`:"");
   if(!items.length){
     $("#grid").innerHTML=`<div class="empty"><b>${admin?"最初のグッズを登録しましょう":"まだグッズが登録されていません"}</b>${admin?"右下の「＋ グッズを登録」から追加できます。":"また後でのぞいてみてください。"}</div>`;
   }else if(!list.length){
@@ -473,14 +479,27 @@ function renderCfg(){
 }
 
 function open(m){m.classList.add("open");document.body.style.overflow="hidden"}
-function close(m){m.classList.remove("open");if(!document.querySelector(".modal.open"))document.body.style.overflow=""}
+let pushedDetail=false;
+function close(m){
+  if(m.id==="detail"&&m.classList.contains("open")){
+    if(pushedDetail){pushedDetail=false;m.classList.remove("open");if(!document.querySelector(".modal.open"))document.body.style.overflow="";try{history.back()}catch{}return}
+    if(/^#g-/.test(location.hash)){try{history.replaceState(null,"",location.pathname+location.search)}catch{}}
+  }
+  m.classList.remove("open");if(!document.querySelector(".modal.open"))document.body.style.overflow=""}
 
-function showDetail(id){
+function openFromHash(){const m=location.hash.match(/^#g-([\w-]+)$/);if(m&&items.some(x=>x.id===m[1]))showDetail(m[1],true)}
+function onNav(){
+  if(/^#g-/.test(location.hash)){if(!$("#detail").classList.contains("open"))openFromHash()}
+  else if($("#detail").classList.contains("open")){pushedDetail=false;$("#detail").classList.remove("open");if(!document.querySelector(".modal.open"))document.body.style.overflow=""}
+}
+window.addEventListener("popstate",onNav);window.addEventListener("hashchange",onNav);
+function showDetail(id,fromHash){
+  if(!fromHash){try{if(/^#g-/.test(location.hash))history.replaceState(null,"","#g-"+id);else{history.pushState(null,"","#g-"+id);pushedDetail=true}}catch{}}
   const it=items.find(x=>x.id===id);if(!it)return;
   const ims=(it.images||[]).map(blob).filter(Boolean);
-  $("#dBody").innerHTML=`<button class="x" type="button" data-close aria-label="閉じる">✕</button>
-    <span class="tag ${esc(it.status)}" style="position:static;display:inline-block">${esc(ST[it.status]||"")}</span>
-    <h2 id="dTitle">${esc(it.name)}</h2>
+  $("#dBody").innerHTML=`<button class="back" type="button" data-close>← 戻る</button>
+    ${it.status!=="avail"?`<span class="tag ${esc(it.status)}" style="position:static;display:inline-block">${esc(ST[it.status]||"")}</span>`:""}
+    <h2 id="dTitle" class="dtitle">${esc(it.name)}<button class="cpy" type="button" id="copyIcon" aria-label="商品名をコピー"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button></h2>
     ${ims.length?`<div class="gal">${ims.map(s=>`<img src="${s}" alt="">`).join("")}</div>`:""}
     ${ims.length>1?`<p class="hint">横にスワイプで${ims.length}枚の画像を見られます</p>`:""}
     <dl>
@@ -488,7 +507,6 @@ function showDetail(id){
       ${schoolsOf(it).length?`<dt>学校</dt><dd>${esc(schoolsOf(it).join("、"))}</dd>`:""}
       ${it.chara?`<dt>お譲りキャラ</dt><dd>${esc(it.chara)}</dd>`:""}
       ${it.cat?`<dt>種類</dt><dd>${esc(it.cat)}</dd>`:""}
-      <dt>数量</dt><dd>${esc(it.qty||1)}点</dd>
       ${op(it)?`<dt>お譲り価格</dt><dd class="price">${esc(op(it))}</dd>`:""}
       ${it.want?`<dt>交換希望</dt><dd>${esc(it.want)}</dd>`:""}
       ${it.price?`<dt>定価</dt><dd>${esc(it.price)}</dd>`:""}
@@ -500,7 +518,8 @@ function showDetail(id){
     ${cfg.howto||cfg.contact?`<div class="howto">${esc([cfg.howto,cfg.contact].filter(Boolean).join("\n"))}</div>`:""}
     <div class="row"><button class="btn main" type="button" id="copyName">商品名をコピー</button>
     ${admin?`<button class="btn" type="button" id="editThis">編集する</button><button class="btn" type="button" id="tweetThis">お知らせ文</button>`:""}</div>`;
-  $("#copyName").onclick=async()=>{try{await navigator.clipboard.writeText(`【${WN[it.work]||""}】${it.name}${it.chara?"（"+charas(it).join("、")+"）":""}`);toast("コピーしました")}catch{toast("コピーできませんでした")}};
+  const doCopy=async()=>{try{await navigator.clipboard.writeText(`【${WN[it.work]||""}】${it.name}${it.chara?"（"+charas(it).join("、")+"）":""}`);toast("コピーしました")}catch{toast("コピーできませんでした")}};
+  $("#copyName").onclick=doCopy;$("#copyIcon").onclick=doCopy;
   if(admin){$("#editThis").onclick=()=>{close($("#detail"));openEditor(it)};$("#tweetThis").onclick=()=>{close($("#detail"));openTweet([it.id])}}
   open($("#detail"));
 }
@@ -713,6 +732,7 @@ async function load(){
     items=(j.items||[]).filter(it=>it&&it.name);cfg=j.cfg||{};loaded=true;
     try{localStorage.setItem("oyuzuri-cache",JSON.stringify({items,cfg}))}catch{}
     renderCfg();render();
+    if(!$("#detail").classList.contains("open"))openFromHash();
   }catch{if(!loaded){loaded=true;$("#count").textContent="データを読み込めませんでした。少し待ってから開き直してください";render()}}
 }
 let tapN=0,tapT=0;
@@ -733,7 +753,7 @@ let tType="交換";
 const tFoot=()=>cfg.tweetFoot!=null&&cfg.tweetFoot!==""?cfg.tweetFoot:FOOT_DEF;
 function siteUrl(){return location.origin+location.pathname}
 let tIds=[];
-const uniq=a=>[...new Set(a.map(x=>String(x).trim()).filter(Boolean))];
+const uniq=a=>[...new Set(a.filter(x=>x!=null).map(x=>String(x).trim()).filter(Boolean))];
 function buildTweet(){
   const its=tIds.map(id=>items.find(x=>x.id===id)).filter(Boolean);
   $("#tSel").innerHTML=its.map(x=>`<div>${esc(x.name)}</div>`).join("")||`<div>グッズが選ばれていません</div>`;
@@ -747,12 +767,11 @@ function buildTweet(){
   const sp=t=>String(t).replace(/[、,，][ 　]*/g," ").split("\n").map(l=>l.replace(/ +/g," ").trim()).join("\n").trim();
   const CNAME={tenipuri:"新テニスの王子様 テニプリ",gs:"ときメモGS"};
   const lines=[`【${tType}】`,...its.map(x=>[CNAME[x.work],x.name].filter(Boolean).join(" ")),"",`譲｜${sp(its.map(x=>String(x.chara||"").trim()).filter(Boolean).join(" "))}`,`求｜${sp(want)}`,"",...uniq(its.map(x=>x.cond)),tFoot()];
-  if($("#tUrl").checked)lines.push("",siteUrl());
+  if($("#tUrl").checked)lines.push("","詳細："+(its.length===1?siteUrl()+"#g-"+its[0].id:siteUrl()));
   $("#tText").value=lines.join("\n");countTweet();
 }
 function countTweet(){
-  let n=0;for(const ch of $("#tText").value)n+=/[\x00-\x7f\uff61-\uff9f]/.test(ch)?1:2;
-  if($("#tUrl").checked)n=n-[...siteUrl()].length+23;
+  let n=0;for(const ch of $("#tText").value.replace(/https?:\/\/\S+/g,"x".repeat(23)))n+=/[\x00-\x7f\uff61-\uff9f]/.test(ch)?1:2;
   setPost();
   $("#tCount").textContent=`文字数の目安：${Math.ceil(n/2)} / 140${n>280?"（多すぎます）":""}`;
 }
@@ -786,7 +805,7 @@ $("#tPost").addEventListener("click",setPost);
 $("#logout").addEventListener("click",()=>{key="";try{localStorage.removeItem("oyuzuri-key")}catch{}setAdmin(false);toast("ログアウトしました")});
 if(!API){loaded=true;$("#count").textContent="";$("#grid").innerHTML=`<div class="empty"><b>準備中です</b>index.html の API に Apps Script のURLを入れてください。</div>`}
 else{
-  try{const c=JSON.parse(localStorage.getItem("oyuzuri-cache")||"null");if(c){items=c.items||[];cfg=c.cfg||{};loaded=true;renderCfg();render()}}catch{}
+  try{const c=JSON.parse(localStorage.getItem("oyuzuri-cache")||"null");if(c){items=c.items||[];cfg=c.cfg||{};loaded=true;renderCfg();render();openFromHash()}}catch{}
   if(key)setAdmin(true);
   load();
 }
