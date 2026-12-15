@@ -293,6 +293,7 @@ header h1{padding-right:56px}
       <div class="row">
         <button class="btn main" type="submit" id="saveBtn">保存する</button>
         <button class="btn" type="button" data-close>キャンセル</button>
+        <button class="btn" type="button" id="dupBtn" hidden>複製する</button>
         <button class="btn danger" type="button" id="delBtn" hidden>削除</button>
       </div>
     </form>
@@ -517,10 +518,10 @@ function showDetail(id,fromHash){
     </dl>
     ${cfg.howto||cfg.contact?`<div class="howto">${esc([cfg.howto,cfg.contact].filter(Boolean).join("\n"))}</div>`:""}
     <div class="row"><button class="btn main" type="button" id="copyName">商品名をコピー</button>
-    ${admin?`<button class="btn" type="button" id="editThis">編集する</button><button class="btn" type="button" id="tweetThis">お知らせ文</button>`:""}</div>`;
-  const doCopy=async()=>{try{await navigator.clipboard.writeText(`【${WN[it.work]||""}】${it.name}${it.chara?"（"+charas(it).join("、")+"）":""}`);toast("コピーしました")}catch{toast("コピーできませんでした")}};
+    ${admin?`<button class="btn" type="button" id="editThis">編集する</button><button class="btn" type="button" id="dupThis">複製</button><button class="btn" type="button" id="tweetThis">お知らせ文</button>`:""}</div>`;
+  const doCopy=async()=>{try{await navigator.clipboard.writeText(it.name);toast("コピーしました")}catch{toast("コピーできませんでした")}};
   $("#copyName").onclick=doCopy;$("#copyIcon").onclick=doCopy;
-  if(admin){$("#editThis").onclick=()=>{close($("#detail"));openEditor(it)};$("#tweetThis").onclick=()=>{close($("#detail"));openTweet([it.id])}}
+  if(admin){$("#editThis").onclick=()=>{close($("#detail"));openEditor(it)};$("#dupThis").onclick=()=>{close($("#detail"));openEditor(it,true)};$("#tweetThis").onclick=()=>{close($("#detail"));openTweet([it.id])}}
   open($("#detail"));
 }
 
@@ -545,14 +546,14 @@ function drawLineup(){
 $("#lineup").addEventListener("click",e=>{const b=e.target.closest("[data-l]");if(!b)return;const c=b.dataset.l;let have=charas({chara:$("#fChara").value});
   have=have.includes(c)?have.filter(x=>x!==c):[...have,c];$("#fChara").value=have.join("、");drawLineup()});
 $("#fChara").addEventListener("input",drawLineup);
-function openEditor(it){
-  editing=it||null;
-  $("#eTitle").textContent=it?"グッズを編集":"グッズを登録";
+function openEditor(it,asCopy){
+  editing=asCopy?null:(it||null);
+  $("#eTitle").textContent=asCopy?"グッズを複製して登録":it?"グッズを編集":"グッズを登録";
   $("#fName").value=it?.name||"";$("#fWork").value=it?.work||(work!=="all"?work:"tenipuri");
   setCat(it?.cat||"");lineup=Array.isArray(it?.lineup)?it.lineup.map(String):[];$("#fRelease").value=it?.release||"";$("#fPrice").value=it?.price||"";$("#fOprice").value=it?op(it):"";$("#fWant").value=it?.want||"";$("#fChara").value=it?.chara||"";$("#fQty").value=it?.qty||1;
   drawLineup();schTouched=!!(it&&Array.isArray(it.schools)&&it.schools.length);schSel=it?schoolsOf(it):[];if(!schTouched)autoSch();drawSchPick();$("#fStatus").value=it?.status||"avail";$("#fCond").value=it?.cond||"";$("#fNote").value=it?.note||"";$("#fSrc").value=it?.src||"";$("#rFind").value="";$("#rMsg").textContent="";$("#ref").open=!it;
   $("#fImg").value="";imgs=(it?.images||[]).map(id=>({id,crop:(it.crops||{})[id]||null}));drawThumbs();
-  const d=$("#delBtn");d.hidden=!it;d.textContent="削除";d.dataset.arm="";
+  const d=$("#delBtn");d.hidden=!editing;$("#dupBtn").hidden=!editing;d.textContent="削除";d.dataset.arm="";
   open($("#editor"));setTimeout(()=>$("#fName").focus(),50);
 }
 
@@ -678,6 +679,7 @@ $("#form").addEventListener("submit",async e=>{
   btn.disabled=false;
 });
 
+$("#dupBtn").addEventListener("click",()=>{const src=editing;if(!src)return;close($("#editor"));setTimeout(()=>{openEditor(src,true);toast("複製しました。直したいところを変えて保存してください")},50)});
 $("#delBtn").addEventListener("click",async e=>{
   const b=e.currentTarget;
   if(!b.dataset.arm){b.dataset.arm="1";b.textContent="本当に削除する";return}
